@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHAMANE — Wear The Wolf. Lead The Pack.</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;600;700;800&family=Noto+Kufi+Arabic:wght@400;700;900&display=swap');
+:root{--black:#0a0a0a;--dark:#111;--red:#c8102e;--red-dark:#a00d24;--white:#fff;--gold:#d4a017;--gold-light:#f0c040;--gray:#888;--gray-light:#ccc;--font-serif:'Playfair Display',serif;--font-sans:'Inter',sans-serif;--font-arabic:'Noto Kufi Arabic',sans-serif}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--black);color:var(--white);overflow-x:hidden;overflow:hidden}
+
+/* ===== INTRO ===== */
+#intro-screen{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:10000;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#intro-video{position:absolute;top:50%;left:50%;min-width:100%;min-height:100%;width:auto;height:auto;transform:translate(-50%,-50%);object-fit:cover}
+.intro-overlay{position:absolute;top:0;left:0;width:100%;height:100%;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.2) 50%,rgba(0,0,0,.6) 100%)}
+.intro-logo{font-family:var(--font-serif);font-size:clamp(2.5rem,10vw,8rem);font-weight:900;color:var(--white);letter-spacing:.15em;opacity:0;margin-bottom:10px;text-shadow:0 0 80px rgba(212,160,23,.3)}
+.intro-logo .m-letter{color:var(--gold);font-size:1.2em}
+.intro-tagline{font-family:var(--font-serif);font-size:clamp(.7rem,1.8vw,1.2rem);letter-spacing:.3em;color:var(--gold);opacity:0;text-transform:uppercase;margin-bottom:50px}
+
+/* NIYA BUTTON */
+.niya-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:18px 56px;background:linear-gradient(135deg,#c8102e,#a00d24);border:none;color:#fff;font-family:var(--font-arabic);font-size:clamp(1.6rem,4vw,3rem);font-weight:900;cursor:pointer;border-radius:16px;opacity:0;transform:translateY(30px);transition:all .6s cubic-bezier(.25,.46,.45,.94);overflow:hidden;text-decoration:none;letter-spacing:.08em;box-shadow:0 8px 40px rgba(200,16,46,.4)}
+.niya-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transition:left .8s}
+.niya-btn::after{content:'';position:absolute;inset:4px;border:1px solid rgba(255,255,255,.25);border-radius:12px;pointer-events:none;opacity:0;transition:opacity .4s}
+.niya-btn:hover::before{left:100%}
+.niya-btn:hover::after{opacity:1}
+.niya-btn:hover{background:linear-gradient(135deg,#d4143a,#b01028);transform:translateY(-3px);box-shadow:0 12px 50px rgba(200,16,46,.6)}
+.niya-btn.visible{opacity:1;transform:translateY(0)}
+.niya-btn .niya-text{position:relative;z-index:1}
+.niya-btn .niya-dot{display:inline-block;width:8px;height:8px;background:#fff;border-radius:50%;margin:0 8px;vertical-align:middle;animation:pulse-dot 1.5s ease-in-out infinite}
+.niya-btn .niya-line{display:inline-block;width:40px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);vertical-align:middle;margin:0 8px}
+.niya-sub{font-family:var(--font-arabic);font-size:clamp(.6rem,1.2vw,.85rem);color:rgba(255,255,255,.4);letter-spacing:.15em;margin-top:16px;opacity:0;transition:opacity 1s .5s}
+.niya-sub.visible{opacity:1}
+
+/* Skip + Loading */
+.skip-btn{position:absolute;bottom:25px;right:25px;z-index:10;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:var(--white);padding:8px 20px;border-radius:30px;font-size:.7rem;font-family:var(--font-sans);cursor:pointer;transition:all .4s;opacity:0;letter-spacing:.1em;backdrop-filter:blur(10px)}
+.skip-btn:hover{background:rgba(255,255,255,.12);border-color:var(--gold);color:var(--gold)}
+.intro-loading{position:absolute;bottom:40%;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:8px}
+.intro-loading span{display:inline-block;width:10px;height:10px;background:var(--gold);border-radius:50%;animation:pulse-dot 1.2s ease-in-out infinite}
+.intro-loading span:nth-child(2){animation-delay:.2s}
+.intro-loading span:nth-child(3){animation-delay:.4s}
+@keyframes pulse-dot{0%,80%,100%{transform:scale(.5);opacity:.3}40%{transform:scale(1);opacity:1}}
+
+/* ===== MAIN SITE ===== */
+#main-site{opacity:0;transition:opacity 1.5s;position:relative;background:var(--black)}
+#main-site.visible{opacity:1}
+
+/* NAV */
+nav{position:fixed;top:0;width:100%;z-index:1000;padding:20px 40px;display:flex;justify-content:space-between;align-items:center;transition:all .5s;background:transparent}
+nav.scrolled{background:rgba(10,10,10,.95);backdrop-filter:blur(20px);padding:12px 40px;border-bottom:1px solid rgba(255,255,255,.05)}
+.nav-logo{font-family:var(--font-serif);font-size:1.6rem;font-weight:900;letter-spacing:.2em;color:var(--white);text-decoration:none}
+.nav-logo span{color:var(--gold)}
+.nav-links{display:flex;gap:30px;list-style:none}
+.nav-links a{color:var(--gray-light);text-decoration:none;font-size:.8rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;transition:color .3s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--gold);transition:width .3s}
+.nav-links a:hover{color:var(--gold)}
+.nav-links a:hover::after{width:100%}
+.nav-hamburger{display:none;flex-direction:column;cursor:pointer;gap:5px}
+.nav-hamburger span{width:25px;height:2px;background:var(--white);transition:all .3s}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:var(--dark)}
+.hero-image{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;filter:brightness(.4)saturate(1.2);transform:scale(1);transition:transform 8s}
+.hero:hover .hero-image{transform:scale(1.05)}
+.hero-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.3) 50%,rgba(200,16,46,.2) 100%)}
+.hero-content{position:relative;z-index:2;text-align:center;padding:20px;max-width:900px}
+.hero-badge{display:inline-block;padding:8px 24px;border:1px solid var(--gold);color:var(--gold);font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;margin-bottom:30px;opacity:0;transform:translateY(20px);animation:fadeUp .8s forwards .5s}
+.hero-title{font-family:var(--font-serif);font-size:clamp(3rem,10vw,7rem);font-weight:900;line-height:1.1;margin-bottom:20px;opacity:0;transform:translateY(30px);animation:fadeUp 1s forwards .8s}
+.hero-title span{color:var(--red)}
+.hero-subtitle{font-size:clamp(1rem,2.5vw,1.6rem);color:var(--gray-light);margin-bottom:40px;font-weight:300;opacity:0;transform:translateY(20px);animation:fadeUp 1s forwards 1.1s;direction:rtl}
+.hero-btn{display:inline-block;padding:16px 48px;background:var(--red);color:var(--white);text-decoration:none;font-size:1rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;border:none;border-radius:4px;cursor:pointer;transition:all .4s;opacity:0;transform:translateY(20px);animation:fadeUp 1s forwards 1.4s;position:relative;overflow:hidden}
+.hero-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transition:left .6s}
+.hero-btn:hover::before{left:100%}
+.hero-btn:hover{background:var(--gold);color:var(--black);transform:translateY(-3px);box-shadow:0 20px 40px rgba(200,16,46,.3)}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+
+/* SECTION */
+.section{padding:100px 40px;max-width:1400px;margin:0 auto}
+.section-header{text-align:center;margin-bottom:60px}
+.section-label{display:inline-block;color:var(--gold);font-size:.75rem;letter-spacing:.4em;text-transform:uppercase;margin-bottom:15px;font-weight:600}
+.section-title{font-family:var(--font-serif);font-size:clamp(2rem,5vw,3.5rem);font-weight:900;color:var(--white)}
+.section-title span{color:var(--red)}
+
+/* PRODUCTS */
+.products-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:30px}
+.product-card{position:relative;background:var(--dark);border-radius:12px;overflow:hidden;cursor:pointer;transition:all .5s;border:1px solid rgba(255,255,255,.05)}
+.product-card:hover{transform:translateY(-10px);box-shadow:0 30px 60px rgba(0,0,0,.5);border-color:rgba(212,160,23,.3)}
+.product-image-wrap{position:relative;width:100%;padding-top:120%;overflow:hidden}
+.product-image-wrap img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.product-card:hover .product-image-wrap img{transform:scale(1.08)}
+.product-badge{position:absolute;top:15px;left:15px;padding:6px 16px;background:var(--gold);color:var(--black);font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:4px;z-index:2}
+.product-info{padding:24px}
+.product-name{font-family:var(--font-serif);font-size:1.2rem;font-weight:700;margin-bottom:8px;color:var(--white)}
+.product-price{font-size:1.1rem;font-weight:700;color:var(--gold)}
+.product-price .original{font-size:.85rem;color:var(--gray);text-decoration:line-through;margin-left:10px;font-weight:400}
+.promo-tag{display:inline-block;background:linear-gradient(135deg,#c8102e,#a00d24);color:#fff;font-size:.7rem;font-weight:700;padding:3px 12px;border-radius:20px;margin:4px 0 8px;letter-spacing:.03em;box-shadow:0 2px 12px rgba(200,16,46,.3);font-family:var(--font-arabic)}
+.size-qty-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.size-qty-row:last-child{border-bottom:none}
+.size-qty-label{font-size:.75rem;font-weight:600;color:var(--gray-light);min-width:30px}
+.size-qty-input{width:45px;padding:4px 6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:4px;color:var(--white);font-size:.75rem;text-align:center;outline:none;transition:border-color .3s}
+.size-qty-input:focus{border-color:var(--gold)}
+.size-qty-input::-webkit-inner-spin-button{-webkit-appearance:none}
+.order-btn{display:block;width:100%;padding:12px;background:var(--gold);color:var(--black);text-decoration:none;font-size:.75rem;font-weight:700;letter-spacing:.08em;border:none;border-radius:4px;cursor:pointer;transition:all .3s;margin-top:12px;text-align:center}
+.order-btn:hover{background:var(--white)}
+
+/* FEATURES */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:40px}
+.feature-card{text-align:center;padding:40px 20px;border:1px solid rgba(255,255,255,.05);border-radius:12px;transition:all .4s;background:rgba(255,255,255,.02)}
+.feature-card:hover{border-color:var(--gold);background:rgba(212,160,23,.05);transform:translateY(-5px)}
+.feature-icon{font-size:2.5rem;margin-bottom:20px;display:block}
+.feature-title{font-family:var(--font-serif);font-size:1.2rem;margin-bottom:10px;color:var(--gold)}
+.feature-desc{font-size:.9rem;color:var(--gray);line-height:1.6}
+
+/* GALLERY */
+.gallery-container{position:relative;overflow:hidden}
+.gallery-track{display:flex;transition:transform .8s;gap:15px}
+.gallery-slide{min-width:calc(33.333% - 10px);flex-shrink:0;aspect-ratio:3/4;overflow:hidden;border-radius:8px;position:relative}
+.gallery-slide img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.gallery-slide:hover img{transform:scale(1.05)}
+.gallery-nav{display:flex;justify-content:center;gap:15px;margin-top:30px}
+.gallery-btn{width:50px;height:50px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:var(--white);font-size:1.2rem;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center}
+.gallery-btn:hover{background:var(--gold);border-color:var(--gold);color:var(--black)}
+.gallery-dots{display:flex;justify-content:center;gap:8px;margin-top:20px}
+.gallery-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);border:none;cursor:pointer;transition:all .3s}
+.gallery-dot.active{background:var(--gold);width:30px;border-radius:4px}
+
+/* REVIEWS */
+.reviews-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:30px}
+.review-card{padding:30px;background:rgba(255,255,255,.03);border-radius:12px;border:1px solid rgba(255,255,255,.05);transition:all .4s}
+.review-card:hover{border-color:var(--gold);background:rgba(212,160,23,.05)}
+.review-stars{color:var(--gold);font-size:1.2rem;margin-bottom:15px}
+.review-text{font-size:.95rem;line-height:1.7;color:var(--gray-light);margin-bottom:20px;font-style:italic}
+.review-author{font-weight:700;color:var(--white);font-size:.9rem}
+.review-author span{color:var(--gray);font-weight:400;font-size:.8rem}
+
+/* CTA */
+.cta-section{background:linear-gradient(135deg,var(--dark) 0%,#1a0a0a 100%);text-align:center;padding:120px 40px;position:relative;overflow:hidden}
+.cta-section::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:url('MAROC (2).jpeg') center/cover no-repeat;opacity:.06;filter:blur(4px)}
+.cta-content{position:relative;z-index:1;max-width:700px;margin:0 auto}
+.cta-title{font-family:var(--font-serif);font-size:clamp(2rem,5vw,3.5rem);font-weight:900;margin-bottom:20px;direction:rtl}
+.cta-sub{font-size:1.1rem;color:var(--gray-light);margin-bottom:40px;line-height:1.6}
+.cta-section .hero-btn{animation:none;opacity:1;transform:none}
+
+/* FOOTER */
+footer{padding:60px 40px 30px;border-top:1px solid rgba(255,255,255,.05);text-align:center}
+.footer-logo{font-family:var(--font-serif);font-size:2rem;font-weight:900;letter-spacing:.2em;margin-bottom:10px}
+.footer-logo span{color:var(--gold)}
+.footer-tagline{font-size:.85rem;color:var(--gray);letter-spacing:.15em;margin-bottom:30px}
+.footer-links{display:flex;justify-content:center;gap:30px;margin-bottom:30px;flex-wrap:wrap}
+.footer-links a{color:var(--gray);text-decoration:none;font-size:.8rem;letter-spacing:.1em;transition:color .3s}
+.footer-links a:hover{color:var(--gold)}
+.footer-social{display:flex;justify-content:center;gap:20px;margin-bottom:30px}
+.footer-social a{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:var(--gray);text-decoration:none;transition:all .3s;font-size:1.1rem}
+.footer-social a:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-3px)}
+.footer-phone{font-size:.9rem;letter-spacing:.1em;margin-bottom:20px}
+.footer-phone a{color:var(--gold);text-decoration:none}
+.footer-phone a:hover{text-decoration:underline}
+.footer-copy{font-size:.75rem;color:#444;letter-spacing:.05em}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(40px);transition:all .8s}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  nav{padding:15px 20px}
+  .nav-links{display:none}
+  .nav-hamburger{display:flex}
+  .nav-links.open{display:flex;flex-direction:column;position:absolute;top:100%;left:0;width:100%;background:rgba(10,10,10,.98);padding:20px;gap:20px;backdrop-filter:blur(20px)}
+  .section{padding:60px 20px}
+  .products-grid{grid-template-columns:1fr}
+  .gallery-slide{min-width:calc(50% - 8px)}
+  .skip-btn{bottom:20px;right:20px;padding:6px 16px;font-size:.65rem}
+  .niya-btn{padding:14px 36px}
+}
+@media(max-width:480px){.gallery-slide{min-width:100%}}
+
+/* LOADER */
+#loader{position:fixed;top:0;left:0;width:100vw;height:100vh;background:var(--black);z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;transition:opacity .8s,visibility .8s}
+#loader.hidden{opacity:0;visibility:hidden}
+.loader-logo{font-family:var(--font-serif);font-size:clamp(2rem,8vw,5rem);font-weight:900;letter-spacing:.2em;animation:pulse-glow 2s ease-in-out infinite}
+.loader-logo span{color:var(--gold)}
+@keyframes pulse-glow{0%,100%{text-shadow:0 0 20px rgba(212,160,23,.2)}50%{text-shadow:0 0 40px rgba(212,160,23,.4)}}
+.loader-bar{width:200px;height:2px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.loader-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:2px;transition:width .3s}
+
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-logo">SH<span>A</span>MANE</div>
+  <div class="loader-bar"><div class="loader-bar-fill" id="loader-fill"></div></div>
+</div>
+
+<div id="intro-screen">
+  <video id="intro-video" playsinline preload="auto" src="intro.mp4"></video>
+  <div class="intro-overlay">
+    <div class="intro-logo" id="intro-logo-text">SH<span class="m-letter">A</span>MANE</div>
+    <div class="intro-tagline" id="intro-tagline">Wear The Wolf. Lead The Pack.</div>
+    <a class="niya-btn" id="niya-btn">
+      <span class="niya-line"></span>
+      <span class="niya-text">سيير</span>
+      <span class="niya-dot"></span>
+      <span class="niya-text">ودير نية</span>
+      <span class="niya-line"></span>
+    </a>
+    <div class="niya-sub" id="niya-sub">ادخل إلى العالم</div>
+    <div class="intro-loading" id="intro-loading"><span></span><span></span><span></span></div>
+  </div>
+  <button class="skip-btn" id="skip-btn">تخط</button>
+</div>
+
+<div id="main-site">
+
+<nav id="navbar">
+  <a href="#" class="nav-logo">SH<span>A</span>MANE</a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="#hero">Accueil</a></li>
+    <li><a href="#products">Collection</a></li>
+    <li><a href="#gallery">Galerie</a></li>
+    <li><a href="#reviews">Avis</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-hamburger" id="hamburger"><span></span><span></span><span></span></div>
+</nav>
+
+<section class="hero" id="hero">
+  <img class="hero-image" src="morocco-red-model.webp" alt="Morocco Jersey">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Nouvelle Collection 2026</div>
+    <h1 class="hero-title">فخر <span>المغرب</span> 🇲🇦</h1>
+    <p class="hero-subtitle">تشكيلة حصرية لعشاق المنتخب المغربي</p>
+    <a href="#products" class="hero-btn">اطلب الآن</a>
+  </div>
+</section>
+
+<section class="section" id="products">
+  <div class="section-header reveal">
+    <div class="section-label">Collection Exclusive</div>
+    <h2 class="section-title">Maillots <span>Officiels</span></h2>
+  </div>
+  <div class="products-grid" id="products-grid"></div>
+</section>
+
+<section style="background:var(--dark);max-width:100%;padding:100px 40px">
+  <div style="max-width:1400px;margin:0 auto">
+    <div class="section-header reveal">
+      <div class="section-label">Pourquoi SHAMANE</div>
+      <h2 class="section-title">L'Excellence <span>Marocaine</span></h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal"><span class="feature-icon">👑</span><h3 class="feature-title">جودة عالية</h3><p class="feature-desc">أفضل الخامات وأحدث التقنيات في عالم الأزياء الرياضية</p></div>
+      <div class="feature-card reveal"><span class="feature-icon">✨</span><h3 class="feature-title">تصميم عصري</h3><p class="feature-desc">تصاميم عصرية تجمع بين الأناقة والتميز</p></div>
+      <div class="feature-card reveal"><span class="feature-icon">🚀</span><h3 class="feature-title">توصيل سريع</h3><p class="feature-desc">توصيل سريع لجميع أنحاء المغرب</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="gallery">
+  <div class="section-header reveal">
+    <div class="section-label">Galerie</div>
+    <h2 class="section-title">Notre <span>Collection</span></h2>
+  </div>
+  <div class="gallery-container reveal">
+    <div class="gallery-track" id="gallery-track">
+      <div class="gallery-slide"><img src="morocco-red-model.webp" alt="Red Jersey Model"></div>
+      <div class="gallery-slide"><img src="morocco-white-model.webp" alt="White Jersey Model"></div>
+      <div class="gallery-slide"><img src="morocco-red-front.webp" alt="Red Jersey Front"></div>
+      <div class="gallery-slide"><img src="morocco-white-front.webp" alt="White Jersey Front"></div>
+      <div class="gallery-slide"><img src="morocco-red-back.webp" alt="Red Jersey Back"></div>
+      <div class="gallery-slide"><img src="morocco-white-back.webp" alt="White Jersey Back"></div>
+      <div class="gallery-slide"><img src="puma-detail.webp" alt="Puma Detail"></div>
+      <div class="gallery-slide"><img src="badge-1.webp" alt="Badge 1"></div>
+      <div class="gallery-slide"><img src="badge-2.webp" alt="Badge 2"></div>
+      <div class="gallery-slide"><img src="Jr_Awa.webp" alt="Jersey Away"></div>
+      <div class="gallery-slide"><img src="Jr_Awa_2.webp" alt="Jersey Away 2"></div>
+      <div class="gallery-slide"><img src="Jr.avif" alt="Jersey"></div>
+      <div class="gallery-slide"><img src="MAROC (2).jpeg" alt="MAROC"></div>
+      <div class="gallery-slide"><img src="MAROC (3).jpeg" alt="MAROC"></div>
+      <div class="gallery-slide"><img src="WhatsApp Image 2026-06-02 at 14..jpeg" alt="Collection"></div>
+      <div class="gallery-slide"><img src="WhatsApp Image 2026-06-02 at 14.09.46.jpeg" alt="Collection"></div>
+      <div class="gallery-slide"><img src="WhatsApp Image 2026-06-03 at 21.25.51.jpeg" alt="Collection"></div>
+      <div class="gallery-slide"><img src="WhatsApp Image 2026-06-06 at 17.17.4.jpeg" alt="Collection"></div>
+      <div class="gallery-slide"><img src="WhatsApp Image 2026-06-06 at 17.17..jpeg" alt="Collection"></div>
+      <div class="gallery-slide"><img src="WhatsApp Image 2026-06-06 at 17.1.jpeg" alt="Collection"></div>
+      <div class="gallery-slide"><img src="WhatsApp Image 2026-06-06 t 17.1.jpeg" alt="Collection"></div>
+      <div class="gallery-slide"><img src="WhatsApp Image 2026-06-06 a.jpeg" alt="Collection"></div>
+      <div class="gallery-slide"><img src="WhatsApp Image 2026-06-10 at 21.18.35.jpeg" alt="Collection"></div>
+      <div class="gallery-slide"><img src="WhatsApp Image 2026-06-11 at 13.30.54.jpeg" alt="Collection"></div>
+      <div class="gallery-slide"><img src="WhatsApp Image 2026-06-11 at 13.30.jpeg" alt="Collection"></div>
+      <div class="gallery-slide"><img src="WhatsApp Image 2026-06-12 at 02.01.02.jpeg" alt="Collection"></div>
+    </div>
+  </div>
+  <div class="gallery-nav">
+    <button class="gallery-btn" id="gallery-prev">‹</button>
+    <button class="gallery-btn" id="gallery-next">›</button>
+  </div>
+  <div class="gallery-dots" id="gallery-dots"></div>
+</section>
+
+<section class="section" id="reviews">
+  <div class="section-header reveal">
+    <div class="section-label">Témoignages</div>
+    <h2 class="section-title">Avis <span>Clients</span></h2>
+  </div>
+  <div class="reviews-grid">
+    <div class="review-card reveal"><div class="review-stars">★★★★★</div><p class="review-text">"Qualité exceptionnelle ! Le maillot est encore plus beau en vrai. Livraison rapide. Je recommande vivement SHAMANE."</p><div class="review-author">Youssef A. <span>— Casablanca</span></div></div>
+    <div class="review-card reveal"><div class="review-stars">★★★★★</div><p class="review-text">"J'ai commandé le maillot blanc et le polo rouge. Qualité incroyable, tissu premium. Parfait pour supporter l'équipe nationale !"</p><div class="review-author">Karim B. <span>— Rabat</span></div></div>
+    <div class="review-card reveal"><div class="review-stars">★★★★★</div><p class="review-text">"Le design est magnifique, les finitions soignées. SHAMANE c'est le nouveau standard du streetwear marocain. فخر المغرب"</p><div class="review-author">Omar D. <span>— Marrakech</span></div></div>
+  </div>
+</section>
+
+<!-- ORDER BANNER -->
+<section style="max-width:100%;padding:80px 40px;background:linear-gradient(135deg,#1a0a0a 0%,var(--dark) 100%);text-align:center;border-top:1px solid rgba(212,160,23,.2);border-bottom:1px solid rgba(212,160,23,.2)">
+  <div style="max-width:800px;margin:0 auto">
+    <div class="section-label reveal" style="color:var(--gold)">Commande Rapide</div>
+    <h2 class="reveal" style="font-family:var(--font-serif);font-size:clamp(1.5rem,4vw,2.5rem);font-weight:900;margin-bottom:30px;direction:rtl">اطلب الآن عبر الواتساب</h2>
+    <p class="reveal" style="color:var(--gray-light);margin-bottom:30px;font-size:1rem">اختر المنتج والمقاس وتواصل معنا مباشرة على WhatsApp لتأكيد طلبك</p>
+    <div class="reveal" style="display:flex;justify-content:center;gap:15px;flex-wrap:wrap">
+      <button onclick="quickOrder('rouge')" style="display:inline-block;padding:14px 36px;background:var(--gold);color:var(--black);text-decoration:none;font-size:.85rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:4px;transition:all .3s;border:none;cursor:pointer" onmouseover="this.style.background='var(--white)'" onmouseout="this.style.background='var(--gold)'">🇲🇦 Maillot Rouge - 220 DH</button>
+      <button onclick="quickOrder('blanc')" style="display:inline-block;padding:14px 36px;background:var(--white);color:var(--black);text-decoration:none;font-size:.85rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:4px;transition:all .3s;border:none;cursor:pointer" onmouseover="this.style.background='var(--gold)'" onmouseout="this.style.background='var(--white)'">🇲🇦 Maillot Blanc - 185 DH</button>
+      <button onclick="quickOrder('polo')" style="display:inline-block;padding:14px 36px;background:var(--red);color:var(--white);text-decoration:none;font-size:.85rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:4px;transition:all .3s;border:none;cursor:pointer" onmouseover="this.style.background='var(--gold)';this.style.color='var(--black)'" onmouseout="this.style.background='var(--red)';this.style.color='var(--white)'">🇲🇦 Polo Rouge - 220 DH</button>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section" id="contact">
+  <div class="cta-content reveal">
+    <div class="section-label" style="color:var(--gold)">Édition Limitée</div>
+    <h2 class="cta-title">شجع المنتخب المغربي بأناقة</h2>
+    <p class="cta-sub">Rejoignez la meute SHAMANE et portez les couleurs du Maroc avec fierté. Collection exclusive disponible maintenant.</p>
+    <a href="#products" class="hero-btn">Commander Maintenant</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">SH<span>A</span>MANE</div>
+  <div class="footer-tagline">Wear The Wolf. Lead The Pack.</div>
+  <div class="footer-links">
+    <a href="#hero">Accueil</a><a href="#products">Collection</a><a href="#gallery">Galerie</a><a href="#reviews">Avis</a><a href="#contact">Contact</a>
+  </div>
+  <div class="footer-social">
+    <a href="#" aria-label="Instagram">IG</a><a href="#" aria-label="Facebook">FB</a><a href="#" aria-label="TikTok">TT</a><a href="https://wa.me/212620801378" aria-label="WhatsApp" target="_blank">WA</a>
+  </div>
+  <div class="footer-phone"><a href="tel:+212620801378">📞 06 20 80 13 78</a> &nbsp;|&nbsp; <a href="https://wa.me/212620801378" target="_blank">💬 WhatsApp</a></div>
+  <div class="footer-copy">© 2026 SHAMANE. Tous droits réservés.</div>
+</footer>
+
+</div>
+
+<script>
+let introDone = false;
+const video = document.getElementById('intro-video');
+
+// Loader → auto-start everything
+window.addEventListener('load', function() {
+  var fill = document.getElementById('loader-fill');
+  var p = 0;
+  var interval = setInterval(function() {
+    p += Math.random() * 15 + 5;
+    if (p > 100) p = 100;
+    fill.style.width = p + '%';
+    if (p >= 100) {
+      clearInterval(interval);
+      setTimeout(function() {
+        document.getElementById('loader').classList.add('hidden');
+        // Start intro with sound
+        video.play().then(function() {
+          startIntroSequence();
+        }).catch(function() {
+          // Browser blocked autoplay with sound → use muted, show unmute hint
+          video.muted = true;
+          video.play().then(function() {
+            startIntroSequence();
+            // Sound hint button
+            var hint = document.createElement('button');
+            hint.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:9999;color:rgba(255,255,255,.5);font-size:.75rem;letter-spacing:.1em;cursor:pointer;font-family:var(--font-sans);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);padding:8px 20px;border-radius:20px;backdrop-filter:blur(10px);transition:all .3s';
+            hint.innerHTML = '🔇';
+            hint.title = 'اضغط لتشغيل الصوت';
+            hint.onmouseover = function() { this.style.background = 'rgba(255,255,255,.15)'; };
+            hint.onmouseout = function() { this.style.background = 'rgba(255,255,255,.08)'; };
+            hint.onclick = function() {
+              video.muted = false;
+              this.innerHTML = '🔊';
+              this.style.borderColor = 'var(--gold)';
+              this.style.color = 'var(--gold)';
+              setTimeout(function() { hint.style.opacity = '0'; hint.style.transition = 'opacity .5s'; }, 2000);
+            };
+            document.body.appendChild(hint);
+          }).catch(function() {
+            startIntroSequence();
+          });
+        });
+      }, 400);
+    }
+  }, 200);
+});
+
+// ===== INTRO SEQUENCE =====
+function startIntroSequence() {
+  var introLogo = document.getElementById('intro-logo-text');
+  var introTagline = document.getElementById('intro-tagline');
+  var niyaBtn = document.getElementById('niya-btn');
+  var niyaSub = document.getElementById('niya-sub');
+  var skipBtn = document.getElementById('skip-btn');
+  var loading = document.getElementById('intro-loading');
+
+  loading.style.opacity = '0';
+  loading.style.transition = 'opacity 0.5s';
+  setTimeout(function() { loading.style.display = 'none'; }, 500);
+
+  // Logo appears
+  setTimeout(function() {
+    introLogo.style.transition = 'opacity 1.5s ease, transform 1.5s ease';
+    introLogo.style.opacity = '1';
+  }, 500);
+
+  // Tagline appears
+  setTimeout(function() {
+    introTagline.style.transition = 'opacity 1.2s ease';
+    introTagline.style.opacity = '1';
+  }, 2000);
+
+  // Skip button + NIYA button appear
+  setTimeout(function() {
+    skipBtn.style.transition = 'opacity 0.8s ease';
+    skipBtn.style.opacity = '1';
+    niyaBtn.classList.add('visible');
+    niyaSub.classList.add('visible');
+  }, 3000);
+
+  // When video ends → auto enter site
+  video.addEventListener('ended', function() {
+    if (!introDone) {
+      transitionToSite();
+    }
+  });
+}
+
+// NIYA button click → enter site
+document.getElementById('niya-btn').addEventListener('click', function(e) {
+  e.preventDefault();
+  if (!introDone) transitionToSite();
+});
+
+// Skip button
+document.getElementById('skip-btn').addEventListener('click', function() {
+  transitionToSite();
+});
+
+function transitionToSite() {
+  introDone = true;
+  var introScreen = document.getElementById('intro-screen');
+  var mainSite = document.getElementById('main-site');
+
+  // Pause video
+  video.pause();
+
+  introScreen.style.transition = 'opacity 1.2s cubic-bezier(.25,.46,.45,.94), transform 1.2s cubic-bezier(.25,.46,.45,.94)';
+  introScreen.style.opacity = '0';
+  introScreen.style.transform = 'scale(1.03)';
+
+  setTimeout(function() {
+    introScreen.style.display = 'none';
+    mainSite.classList.add('visible');
+    document.body.style.overflow = 'auto';
+    initReveal();
+  }, 1200);
+
+  document.body.style.overflow = 'hidden';
+}
+
+// NAV
+window.addEventListener('scroll', function() {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+document.getElementById('hamburger').addEventListener('click', function() {
+  document.getElementById('nav-links').classList.toggle('open');
+});
+
+// GALLERY
+var gp = 0;
+var track = document.getElementById('gallery-track');
+var slides = document.querySelectorAll('.gallery-slide');
+var dc = document.getElementById('gallery-dots');
+
+for (var i = 0; i < slides.length; i++) {
+  (function(idx) {
+    var d = document.createElement('button');
+    d.className = 'gallery-dot' + (idx === 0 ? ' active' : '');
+    d.addEventListener('click', function() { goSlide(idx); });
+    dc.appendChild(d);
+  })(i);
+}
+
+function spv() {
+  return window.innerWidth <= 480 ? 1 : window.innerWidth <= 768 ? 2 : 3;
+}
+
+function goSlide(i) {
+  var n = spv();
+  var mx = Math.max(0, slides.length - n);
+  gp = Math.min(Math.max(0, i), mx);
+  track.style.transform = 'translateX(-' + (gp * (100 / n)) + '%)';
+  var dots = document.querySelectorAll('.gallery-dot');
+  for (var j = 0; j < dots.length; j++) {
+    dots[j].classList.toggle('active', j === gp);
+  }
+}
+
+document.getElementById('gallery-next').addEventListener('click', function() { goSlide(gp + 1); });
+document.getElementById('gallery-prev').addEventListener('click', function() { goSlide(gp - 1); });
+window.addEventListener('resize', function() { goSlide(gp); });
+
+// REVEAL
+function initReveal() {
+  var els = document.querySelectorAll('.reveal');
+  for (var i = 0; i < els.length; i++) {
+    (function(el) {
+      var obs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.1 });
+      obs.observe(el);
+    })(els[i]);
+  }
+}
+
+// PRODUCT DATA
+var products = [
+  { id: 'rouge', name: 'Maillot Maroc Rouge', img: 'morocco-red-front.webp', badge: 'Nouveau', price: '220 DH', original: '350 DH', priceNum: 220 },
+  { id: 'blanc', name: 'Maillot Maroc Blanc', img: 'morocco-white-front.webp', badge: 'Exclusif', price: '185 DH', original: '320 DH', priceNum: 185 },
+  { id: 'polo', name: 'Polo Rouge Maroc', img: 'polo.jpeg', badge: 'Best Seller', price: '220 DH', original: '299 DH', priceNum: 220 }
+];
+var sizes = ['XS','S','M','L','XL','XXL'];
+
+// Generate product cards
+function renderProducts() {
+  var grid = document.getElementById('products-grid');
+  grid.innerHTML = '';
+  for (var p = 0; p < products.length; p++) {
+    var prod = products[p];
+    var card = document.createElement('div');
+    card.className = 'product-card reveal';
+    var html = '<div class="product-image-wrap"><img src="' + prod.img + '" alt="' + prod.name + '"><div class="product-badge">' + prod.badge + '</div></div>';
+    html += '<div class="product-info">';
+    html += '<div class="product-name">' + prod.name + '</div>';
+    html += '<div class="promo-tag">🎁 3+1 مجاني</div>';
+    html += '<div class="product-price">' + prod.price + ' <span class="original">' + prod.original + '</span></div>';
+    html += '<div class="product-sizes" id="sizes-' + prod.id + '" style="margin:12px 0">';
+    for (var s = 0; s < sizes.length; s++) {
+      html += '<div class="size-qty-row">';
+      html += '<span class="size-qty-label">' + sizes[s] + '</span>';
+      html += '<input class="size-qty-input" type="number" min="0" max="99" value="0" data-prod="' + prod.id + '" data-size="' + sizes[s] + '" onchange="updateOrderBtn(\'' + prod.id + '\')">';
+      html += '</div>';
+    }
+    html += '</div>';
+    html += '<button class="order-btn" id="order-' + prod.id + '" onclick="orderProduct(\'' + prod.id + '\')">📱 طلب عبر WhatsApp</button>';
+    html += '</div>';
+    card.innerHTML = html;
+    grid.appendChild(card);
+  }
+}
+
+function getProdById(id) {
+  for (var i = 0; i < products.length; i++) {
+    if (products[i].id === id) return products[i];
+  }
+  return null;
+}
+
+function calcPromo(qty, unitPrice) {
+  var freeItems = Math.floor(qty / 4);
+  var paidQty = qty - freeItems;
+  var total = paidQty * unitPrice;
+  return { paidQty: paidQty, freeItems: freeItems, total: total };
+}
+
+function updateOrderBtn(prodId) {
+  var prod = getProdById(prodId);
+  if (!prod) return;
+  var inputs = document.querySelectorAll('#sizes-' + prodId + ' .size-qty-input');
+  var total = 0;
+  for (var i = 0; i < inputs.length; i++) {
+    total += parseInt(inputs[i].value) || 0;
+  }
+  var btn = document.getElementById('order-' + prodId);
+  if (total > 0) {
+    var promo = calcPromo(total, prod.priceNum);
+    btn.textContent = '📱 أطلب (' + total + ') = ' + promo.total + ' DH';
+  } else {
+    btn.textContent = '📱 طلب عبر WhatsApp';
+  }
+}
+
+function orderProduct(prodId) {
+  var prod = getProdById(prodId);
+  if (!prod) return;
+  var inputs = document.querySelectorAll('#sizes-' + prodId + ' .size-qty-input');
+  var details = [];
+  var totalQty = 0;
+  for (var i = 0; i < inputs.length; i++) {
+    var qty = parseInt(inputs[i].value) || 0;
+    if (qty > 0) {
+      details.push(inputs[i].getAttribute('data-size') + ': ' + qty);
+      totalQty += qty;
+    }
+  }
+  var promo = calcPromo(totalQty, prod.priceNum);
+  var msg = '📦 *Nouvelle commande SHAMANE*%0A';
+  msg += '▬▬▬▬▬▬▬▬▬▬▬▬%0A';
+  msg += '*Produit:* ' + prod.name + '%0A';
+  msg += '*Prix unitaire:* ' + prod.price + '%0A';
+  if (details.length > 0) {
+    msg += '*Détails:*%0A';
+    for (var d = 0; d < details.length; d++) {
+      msg += '  ▪ ' + details[d] + '%0A';
+    }
+    msg += '*Total pièces:* ' + totalQty + '%0A';
+  } else {
+    msg += '*Quantité:* 1%0A';
+  }
+  if (promo.freeItems > 0) {
+    msg += '🎁 *Promo 3+1:* ' + promo.freeItems + ' gratuit' + (promo.freeItems > 1 ? 's' : '') + '%0A';
+  }
+  msg += '💰 *Total à payer:* ' + promo.total + ' DH%0A';
+  msg += '▬▬▬▬▬▬▬▬▬▬▬▬%0A';
+  msg += '💬 *Répondez pour confirmer*';
+  window.open('https://wa.me/212620801378?text=' + msg, '_blank');
+}
+
+    function quickOrder(prodId) {
+      var prod = getProdById(prodId);
+      if (!prod) return;
+      var msg = '📦 *Commande rapide SHAMANE*%0A';
+      msg += '▬▬▬▬▬▬▬▬▬▬%0A';
+      msg += '*Produit:* ' + prod.name + '%0A';
+      msg += '*Prix:* ' + prod.price + '%0A';
+      msg += '🎁 *Promo:* 3 achetés = 1 gratuit%0A';
+      msg += '▬▬▬▬▬▬▬▬▬▬%0A';
+      msg += '💬 *Répondez avec vos tailles et quantité*';
+      window.open('https://wa.me/212620801378?text=' + msg, '_blank');
+    }
+
+renderProducts();
+</script>
+</body>
+</html>
